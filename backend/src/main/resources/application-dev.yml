@@ -1,0 +1,29 @@
+# Development profile: run with  -Dspring.profiles.active=dev
+# The secrets below are for local development ONLY. Never use them in production.
+spring:
+  datasource:
+    username: ${DB_USER:root}
+    password: ${DB_PASSWORD:root}
+  jpa:
+    hibernate:
+      ddl-auto: update
+    show-sql: false
+
+app:
+  jwt:
+    secret: ${JWT_SECRET:dev-only-jwt-secret-change-me-0123456789}
+  crypto:
+    key: ${APP_ENC_KEY:ZGV2LW9ubHktZW5jcnlwdGlvbi1rZXktMzItYnl0ZXM=}
+  bootstrap:
+    admin-email: admin@expense.app
+    admin-pin: "135790"
+  seed:
+    demo-enabled: true               # creates demo@expense.app / PIN 1234 with sample data
+  mail:
+    log-links: true                  # forgot-PIN links are printed in the console (no email setup needed in dev)
+
+springdoc:
+  api-docs:
+    enabled: true
+  swagger-ui:
+    enabled: true

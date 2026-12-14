@@ -1,0 +1,66 @@
+server:
+  port: 8080
+
+spring:
+  application:
+    name: expensetracker
+  servlet:
+    multipart:
+      max-file-size: 3MB             # receipt photos
+      max-request-size: 3MB
+  datasource:
+    url: jdbc:mysql://${DB_HOST:localhost}:3306/expense_db?serverTimezone=UTC
+    username: ${DB_USER}
+    password: ${DB_PASSWORD}
+  jpa:
+    open-in-view: false
+    hibernate:
+      # "update" creates/adjusts the tables on start (matches the project documentation).
+      # After the first run you can switch to "validate" (set JPA_DDL_AUTO=validate) for production.
+      ddl-auto: ${JPA_DDL_AUTO:update}
+    properties:
+      hibernate:
+        jdbc:
+          time_zone: UTC
+
+app:
+  jwt:
+    secret: ${JWT_SECRET}            # at least 32 characters
+    expiration-ms: 86400000          # 24 hours
+  crypto:
+    key: ${APP_ENC_KEY}              # base64 of 32 random bytes (AES-256)
+  cors:
+    allowed-origins: ${CORS_ORIGINS:http://localhost:5173}
+  security:
+    max-failed-attempts: 5
+    lock-minutes: 15
+  bootstrap:
+    admin-email: ${ADMIN_EMAIL:}     # optional: creates the first admin when set
+    admin-pin: ${ADMIN_PIN:}
+  seed:
+    demo-enabled: false              # true in the dev profile only
+  frontend-url: ${FRONTEND_URL:http://localhost:5173}   # used in PIN reset links
+  reminders:
+    enabled: ${REMINDERS_ENABLED:true}   # daily 09:00 check; emails only go out when MAIL_ENABLED=true
+    zone: ${REMINDERS_ZONE:Asia/Kolkata}
+  mail:
+    enabled: ${MAIL_ENABLED:false}   # true = send PIN reset emails (also set the spring.mail.* values below)
+    from: ${MAIL_FROM:no-reply@expense.app}
+    log-links: false                 # dev profile only: print reset links in the console instead of emailing
+
+# Email (only used when MAIL_ENABLED=true). Example for Gmail with an app password:
+#   MAIL_HOST=smtp.gmail.com  MAIL_PORT=587  MAIL_USER=you@gmail.com  MAIL_PASSWORD=<app password>
+spring.mail:
+  host: ${MAIL_HOST:}
+  port: ${MAIL_PORT:587}
+  username: ${MAIL_USER:}
+  password: ${MAIL_PASSWORD:}
+  properties:
+    mail.smtp.auth: true
+    mail.smtp.starttls.enable: true
+
+springdoc:
+  api-docs:
+    enabled: false
+  swagger-ui:
+    enabled: false
